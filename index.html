@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MR219 Padi Growth & Derivative Analysis | Food Security</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for interactive graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- MathJax for rendering formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0fdf4; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased p-4 md:p-8 min-h-screen flex flex-col items-center">
+
+    <div class="max-w-6xl w-full">
+        <!-- Header Section -->
+        <header class="mb-8 text-center md:text-left">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-green-800 mb-2">
+                Bioscience in Action: Analyzing Padi (MR219) Crop Growth Rates
+            </h1>
+            <p class="text-lg text-green-700 font-medium">
+                Undergraduate Program: SFM: Food Security (Malaysia Context)
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Explanations & Formulas -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-green-100">
+                    <h2 class="text-xl font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                        The Bioscience Problem
+                    </h2>
+                    <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                        In food security, maximizing crop yield is paramount. For the Malaysian rice variety <strong>MR219</strong>, total dry biomass increases in an S-curve (Logistic Growth). Agronomists use the <strong>derivative</strong> of this curve to find the <strong>Crop Growth Rate (CGR)</strong>. Knowing exactly when CGR peaks allows farmers to optimize the timing of nitrogen fertilizer application, ensuring maximum grain filling and reducing nutrient waste into the ecosystem.
+                    </p>
+                    <p class="text-xs text-slate-500 italic bg-green-50 p-2 rounded">
+                        Data Source Context: Modeled based on generalized physiological data of MR219 from MARDI (Malaysian Agricultural Research and Development Institute) - "Journal of Tropical Agriculture and Food Science".
+                    </p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-green-100">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4">The Mathematical Models</h2>
+                    
+                    <div class="mb-4">
+                        <p class="text-sm font-semibold text-slate-700 mb-1">1. Biomass Function \( f(t) \)</p>
+                        <p class="text-sm text-slate-600 mb-2">Total dry weight (g/m²) at day \( t \) (Days After Transplanting).</p>
+                        <div class="bg-slate-50 p-3 rounded-lg overflow-x-auto text-sm">
+                            $$ f(t) = \frac{L}{1 + e^{-k(t - t_0)}} $$
+                            <span class="text-xs text-slate-500">Where \(L=1200\), \(k=0.08\), \(t_0=55\)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-sm font-semibold text-slate-700 mb-1">2. Derivative / Rate of Change \( f'(t) \)</p>
+                        <p class="text-sm text-slate-600 mb-2">The daily Crop Growth Rate (CGR) in g/m²/day.</p>
+                        <div class="bg-slate-50 p-3 rounded-lg overflow-x-auto text-sm">
+                            $$ f'(t) = \frac{L \cdot k \cdot e^{-k(t - t_0)}}{(1 + e^{-k(t - t_0)})^2} $$
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Chart and Interaction -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-green-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">MR219 Biomass Accumulation Curve</h2>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-200">Interactive</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">
+                        <strong>Instructions:</strong> Click anywhere on the curve below to calculate the derivative (Crop Growth Rate) at that specific day in the plant's life cycle.
+                    </p>
+                    
+                    <!-- Chart Container -->
+                    <div class="relative h-80 w-full mb-4">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Interactive Result Box -->
+                <div id="resultBox" class="glass-card p-6 rounded-2xl shadow-sm border-2 border-dashed border-green-300 hidden transition-all duration-300 transform scale-95 opacity-0">
+                    <h3 class="text-lg font-bold text-green-800 mb-2" id="resultTitle">Analysis at Day X</h3>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Total Biomass \( f(t) \)</p>
+                            <p class="text-2xl font-black text-slate-700 mt-1" id="valBiomass">0 <span class="text-sm font-medium text-slate-500">g/m²</span></p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl border border-green-200 shadow-sm relative overflow-hidden">
+                            <div class="absolute -right-2 -top-2 opacity-10">
+                                <svg class="w-16 h-16 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <p class="text-xs text-green-700 font-semibold uppercase tracking-wider">Growth Rate \( f'(t) \)</p>
+                            <p class="text-2xl font-black text-green-700 mt-1" id="valDerivative">0 <span class="text-sm font-medium text-green-600">g/m²/day</span></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 mb-1">Layman Bioscience Explanation:</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-white p-3 rounded-lg border border-slate-100" id="laymanText">
+                            Explanation will appear here.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Mathematical Parameters for MR219 Padi ---
+        const L = 1200;   // Maximum total dry biomass (g/m2)
+        const k = 0.08;   // Growth rate steepness constant
+        const t0 = 55;    // Midpoint of growth (Days After Transplanting)
+
+        // Function f(t): Biomass at time t
+        function calculateBiomass(t) {
+            return L / (1 + Math.exp(-k * (t - t0)));
+        }
+
+        // Derivative f'(t): Rate of biomass accumulation
+        function calculateDerivative(t) {
+            const expTerm = Math.exp(-k * (t - t0));
+            return (L * k * expTerm) / Math.pow(1 + expTerm, 2);
+        }
+
+        // --- Generate Data for Chart ---
+        const labels = [];
+        const biomassData = [];
+        
+        // Padi crop cycle typically ~110 days
+        for (let i = 0; i <= 110; i += 2) {
+            labels.push(i);
+            biomassData.push(calculateBiomass(i));
+        }
+
+        // --- Initialize Chart.js ---
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        
+        // Create gradient for the line area
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(34, 197, 94, 0.4)'); // Tailwind green-500
+        gradient.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
+
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Dry Biomass (g/m²)',
+                    data: biomassData,
+                    borderColor: '#16a34a', // green-600
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#16a34a',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointHoverBackgroundColor: '#16a34a',
+                    fill: true,
+                    tension: 0.4 // Smooth curve
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleFont: { size: 14, family: 'Inter' },
+                        bodyFont: { size: 13, family: 'Inter' },
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return `Biomass: ${context.parsed.y.toFixed(1)} g/m²`;
+                            },
+                            title: function(context) {
+                                return `Day ${context[0].label} (DAT)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Days After Transplanting (DAT)', font: {weight: 'bold'} },
+                        grid: { display: false }
+                    },
+                    y: {
+                        title: { display: true, text: 'Biomass (g/m²)', font: {weight: 'bold'} },
+                        border: { dash: [4, 4] },
+                        grid: { color: '#e2e8f0' }
+                    }
+                },
+                // --- ON CLICK EVENT: Calculates the Derivative ---
+                onClick: (e, activeEls) => {
+                    if (activeEls.length > 0) {
+                        const dataIndex = activeEls[0].index;
+                        const day = labels[dataIndex];
+                        displayAnalysis(day);
+                    }
+                }
+            }
+        });
+
+        // --- Logic to Display Derivative and Explanations ---
+        function displayAnalysis(day) {
+            const resultBox = document.getElementById('resultBox');
+            const biomassVal = calculateBiomass(day);
+            const derivativeVal = calculateDerivative(day);
+
+            // Update UI values
+            document.getElementById('resultTitle').innerText = `Growth Analysis at Day ${day} (DAT)`;
+            document.getElementById('valBiomass').innerHTML = `${biomassVal.toFixed(1)} <span class="text-sm font-medium text-slate-500">g/m²</span>`;
+            document.getElementById('valDerivative').innerHTML = `${derivativeVal.toFixed(2)} <span class="text-sm font-medium text-green-600">g/m²/day</span>`;
+
+            // Generate Layman Explanation based on Bioscience phases
+            let explanation = "";
+            if (day < 35) {
+                explanation = `<strong>Vegetative / Lag Phase:</strong> At Day ${day}, the padi is focusing energy on root establishment and initial tillering (making new stems). The rate of change (\(f'(x)\)) is low at <strong>${derivativeVal.toFixed(2)} g/day</strong> because the overall photosynthetic factory (leaves) is still small. Heavy fertilizer here might leach away unused.`;
+            } else if (day >= 35 && day <= 75) {
+                if (day > 50 && day < 60) {
+                    explanation = `<strong>Maximum Exponential Growth Phase (Inflection Point!):</strong> You clicked right at the steepest part of the curve! At Day ${day}, the padi is in its active tillering to panicle initiation stage. The derivative is at its absolute highest (<strong>${derivativeVal.toFixed(2)} g/day</strong>). The plant is aggressively absorbing nutrients. This is the optimal window in food security management for top-dressing Nitrogen fertilizers.`;
+                } else {
+                    explanation = `<strong>Active Growth Phase:</strong> At Day ${day}, the crop is growing rapidly, producing large amounts of leaves and stems. The positive rate of change (<strong>${derivativeVal.toFixed(2)} g/day</strong>) is very high, showing aggressive daily weight gain prior to flowering.`;
+                }
+            } else {
+                explanation = `<strong>Ripening / Senescence Phase:</strong> At Day ${day}, the physical growth rate is dropping off significantly (only <strong>${derivativeVal.toFixed(2)} g/day</strong>). The plant has stopped generating new structural biomass. Instead, its energy is translocating into the grains (grain filling). Adding fertilizer now is too late and wastes agricultural resources.`;
+            }
+
+            document.getElementById('laymanText').innerHTML = explanation;
+
+            // Trigger MathJax to re-render any injected LaTeX (like the f'(x) symbol in text)
+            if (window.MathJax) {
+                MathJax.typesetPromise([document.getElementById('laymanText')]);
+            }
+
+            // Animate box entry
+            resultBox.classList.remove('hidden');
+            setTimeout(() => {
+                resultBox.classList.remove('scale-95', 'opacity-0');
+                resultBox.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+    </script>
+</body>
+</html>
